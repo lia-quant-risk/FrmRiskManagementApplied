@@ -6,35 +6,22 @@
 
 ## 目录结构
 ```
-indicator_calc/
-├── data
-│   ├── raw                  # 原始行情缓存
-│   └── clean                # 清洗后标准化数据
-├── deliverables
-│   ├── charts               # 输出图片
-│   └── reports              # markdown 报告 + 风险预警清单
-├── src
-│   ├── config.py            # 全局参数、路径、置信水平、计算超参
-│   ├── utils.py             # 日期、文件 IO、日志、收益率、数据校验工具
-│   ├── visualization.py     # 风控绘图：收益率、波动率对比、VaR 回测
-│   ├── report.py            # Markdown 报告、风险预警清单生成
-│   ├── data_loader
-│   │   ├── data_loader.py   # 行情拉取模块（baostock / akshare）
-│   │   └── data_check.py    # 数据质量验证
-│   ├── indicator_calc
-│   │   ├── 01_stats_basic.py    # 基础统计
-│   │   ├── 02_ts_analysis.py   # 时间序列、ADF、ACF、残差诊断
-│   │   ├── 03_futures.py        # 期货相关计算
-│   │   ├── options.py           # BS、Black76、隐含波动率、希腊字母
-│   │   ├── bonds.py             # 债券定价、YTM、久期、凸度、DV01
-│   │   ├── volatility.py        # 滚动波动率、EWMA RiskMetrics、GARCH
-│   │   └── VaR_ES.py            # 历史模拟 VaR/ES、滚动计算、Kupiec 回测
-│   └── main
-│       ├── main_fetch_validate.py  # 拉取数据 + 数据质量校验
-│       ├── main_equity_risk.py     # 权益风险：波动率、VaR、回测、报告绘图
-│       └── main_fixed_deriv.py     # 债券、期权、衍生品估值报告
-├── requirements.txt
-└── README.md
+- `data/`
+  - `raw`：原始行情缓存
+  - `clean`：清洗后标准化数据
+- `deliverables/`
+  - `charts`：输出图表
+  - `reports`：markdown 报告、风险预警清单
+- `src/`
+  - `config.py` 全局参数
+  - `utils.py` 通用工具
+  - `visualization.py` 绘图
+  - `report.py` 报告生成
+  - `data_loader/` 行情拉取与校验
+  - `indicator_calc/` 各个风控指标计算脚本
+- `main/`：三条主执行入口
+- `requirements.txt`
+- `README.md`
 ```
 
 ## 环境安装
