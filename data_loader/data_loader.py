@@ -6,6 +6,7 @@
 # 拉取和清洗放一起完成增量更新
 
 import os
+from pathlib import Path
 import baostock as bs
 import pandas as pd
 from datetime import datetime, timedelta
@@ -18,19 +19,23 @@ class BaostockDailyPipeline:
     功能：增量拉取、分层存储、自动清洗
     目录结构：
     data/
-    raw/      # 原始层：接口返回的原始数据，永不修改，可回溯
+    raw/      # 原始层：接口返回的原始数据，永不修改，重复堆叠，可回溯
     cleaned/  # 清洗层：类型转换、对齐、去重后的标准数据，直接用于计算
     """
-    def __init__(self, root_dir: str = "data", adjust_flag: str = "2"):
+    def __init__(self, adjust_flag: str = "2"):
         """
         初始化管线
         :param root_dir: 数据根目录
         :param adjust_flag: 复权方式，2=前复权，1=后复权，3=不复权
         """
+        # 找到项目根：向上回溯到 indicator_calc 这一层
+        PROJECT_ROOT = Path(__file__).parent.parent
+        root_dir = PROJECT_ROOT / "data"
+
         self.root_dir = root_dir
         self.adjust_flag = adjust_flag
-        self.raw_dir = os.path.join(root_dir, "raw")
-        self.cleaned_dir = os.path.join(root_dir, "cleaned")
+        self.raw_dir = os.path.join(root_dir , "raw")
+        self.cleaned_dir = os.path.join(root_dir , "cleaned")
         self._ensure_dirs()
 
     def _ensure_dirs(self) -> None:
@@ -96,6 +101,8 @@ class BaostockDailyPipeline:
         """
         更新单个标的：自动判断全量/增量拉取 → 清洗 → 存储
         :return: 更新结果信息
+        strftime → 把【时间对象】变成【字符串】format 格式化输出
+        strptime → 把【字符串】变回【时间对象】parse 解析
         """
         end_date = datetime.now().strftime("%Y-%m-%d")
         last_local = self._get_last_trade_date(ticker_code)
@@ -164,13 +171,13 @@ class BaostockDailyPipeline:
 
 if __name__ == "__main__":
     # 实例化管线
-    pipeline = BaostockDailyPipeline(root_dir="data", adjust_flag="2")
+    pipeline = BaostockDailyPipeline(adjust_flag="2")
 
     # 要更新的标的列表，baostock 格式
     tickers = ["sh.600000", "sz.000001"]
 
     # 批量增量/全量拉取+清洗落地
-    pipeline.update_all(tickers, start_date="2018-01-01")
+    pipeline.update_all(tickers, start_date="2024-01-01")
 
     # 可选：加载收盘价矩阵，给下游风控计算用
     # price_df = pipeline.load_close_matrix(tickers)
