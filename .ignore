@@ -1,0 +1,33 @@
+#这个文件作用：只上传你的源码和文档，自动跳过环境、缓存、数据、运行产出、编辑器本地配置。
+# * 是通配符，代表「匹配任意内容」；写文件夹名不带 `*`，代表匹配这个整个文件夹。
+#路径后面带 `/*`意思：`raw` 这个文件夹本身保留（Git 能识别目录结构），但是文件夹里面所有文件都忽略。
+#`*.pyc` 这种开头带星号,`*`匹配任意文件名，代表：所有后缀是 `.pyc` 的文件，不管在哪一层
+# Python 环境与缓存
+.venv/                # Python 虚拟环境文件夹，很大，不需要上传
+venv/                 # 另一种命名的虚拟环境
+__pycache__/          # Python 自动生成的编译缓存文件夹
+*.pyc                 # 编译后的字节码文件
+*.pyo                 # 优化后的字节码
+*.pyd                 # Windows 下 Python 扩展模块缓存
+.mypy_cache/          # 静态类型检查工具 mypy 的缓存
+.pytest_cache/        # 单元测试 pytest 的缓存
+
+# Jupyter 缓存
+.ipynb_checkpoints/   # Jupyter 自动保存的临时备份文件夹
+
+# 原始行情数据
+data/raw/*            # raw 下所有行情文件不上传
+data/clean/*          # clean 清洗后数据也不上传，避免仓库臃肿
+
+# 自动生成产出（图表、报告）
+deliverables/charts/*  # 程序运行生成的图片，不用提交
+deliverables/reports/* # 自动生成的 md 报告，本地运行就能重新生成
+
+# IDE、系统垃圾文件
+.idea/                # JetBrains 系列编辑器配置
+.vscode/              # VS Code 本地配置
+*.swp                 # vim 编辑器临时交换文件
+*.swo                 # vim 交换文件
+.DS_Store             # Mac 系统自动生成的文件夹属性文件
+Thumbs.db             # Windows 缩略图缓存文件
+
