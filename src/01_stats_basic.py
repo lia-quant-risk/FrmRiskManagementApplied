@@ -19,8 +19,8 @@ def describe_stats(df: pd.DataFrame) -> pd.DataFrame:
 
 def normality_test(series: pd.Series):
     """
-    正态性检验：Jarque-Bera、KS检验
-    调用时机：准备用正态假设计算VaR、模型假设正态分布前核验
+    正态性检验,Jarque-Bera、KS检验
+    调用时机,准备用正态假设计算VaR、模型假设正态分布前核验
     """
     series = series.dropna()
     mu, std = series.mean(), series.std(ddof=1)
