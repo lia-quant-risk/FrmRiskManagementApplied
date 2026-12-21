@@ -51,24 +51,23 @@ def rolling_hist_var_es(returns, window=252, conf_level=0.95):
     """
     p_tail = 1 - conf_level
 
-    def one_window_var_es(arr):
+    def calc_var(arr):
+        loss = -arr
+        loss_sort = np.sort(loss)
+        idx = int(len(loss_sort) * p_tail)
+        return loss_sort[idx]
+
+    def calc_es(arr):
         loss = -arr
         loss_sort = np.sort(loss)
         idx = int(len(loss_sort) * p_tail)
         var = loss_sort[idx]
         tail = loss_sort[loss_sort >= var]
-        es = np.mean(tail)
-        # 返回 numpy 数组，不是 pd.Series
-        return np.array([var, es])
+        return np.mean(tail)
 
-    res = returns.rolling(window=window).apply(
-        one_window_var_es,
-        raw=True,
-        result_type="expand"
-        )
-    
-    res.columns = ["VaR", "ES"]
-    return res["VaR"], res["ES"]
+    var_roll = returns.rolling(window=window).apply(calc_var, raw=True)
+    es_roll = returns.rolling(window=window).apply(calc_es, raw=True)
+    return var_roll, es_roll
 
 
 def mc_normal_var_es(mean_r, std_r, n_sim=100000, conf_level=0.95, seed=42):
