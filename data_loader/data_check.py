@@ -3,13 +3,16 @@
 # 校验规则：空值占比、单日涨跌幅超限、极端跳空、年度交易日数量检查
 
 import os
+from pathlib import Path
 import pandas as pd
 from typing import List, Tuple
 
 
 class DataQualityChecker:
     def __init__(self, cleaned_root: str = "data/cleaned"):
-        self.cleaned_root = cleaned_root
+        PROJECT_ROOT = Path(__file__).parent.parent
+        root_dir = PROJECT_ROOT / cleaned_root
+        self.cleaned_root = root_dir
 
     def check_one_ticker(self, ticker_code: str) -> Tuple[bool, List[str]]:
         """读取单个标的完整清洗表，执行全套校验"""
