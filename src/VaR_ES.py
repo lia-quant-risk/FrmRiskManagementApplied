@@ -53,15 +53,20 @@ def rolling_hist_var_es(returns, window=252, conf_level=0.95):
 
     def one_window_var_es(arr):
         loss = -arr
-        # 窗口内计算单期历史模拟 VaR、ES
         loss_sort = np.sort(loss)
         idx = int(len(loss_sort) * p_tail)
         var = loss_sort[idx]
         tail = loss_sort[loss_sort >= var]
         es = np.mean(tail)
-        return pd.Series([var, es])
+        # 返回 numpy 数组，不是 pd.Series
+        return np.array([var, es])
 
-    res = returns.rolling(window=window).apply(one_window_var_es, raw=True, result_type="expand")
+    res = returns.rolling(window=window).apply(
+        one_window_var_es,
+        raw=True,
+        result_type="expand"
+        )
+    
     res.columns = ["VaR", "ES"]
     return res["VaR"], res["ES"]
 
@@ -104,11 +109,11 @@ def kupiec_test(loss_series, var_series, p_tail=0.05):
     :return: dict: total_obs, n_viol, viol_rate, lr_stat, p_value, conclusion
     """
     # 对齐，剔除 NaN
-    loss = np.asarray(loss_series)
-    var_seq = np.asarray(var_series)
-    valid = ~(np.isnan(loss) | np.isnan(var_seq))
-    loss = loss_series[valid]
-    var_seq = var_series[valid]
+
+    df = pd.DataFrame({"loss": loss_series, "var": var_series}).dropna()
+    loss = df["loss"]
+    var_seq = df["var"]
+
 
     T = len(loss)
     if T == 0:
