@@ -3,6 +3,7 @@
 权益方向:收益率、波动率、VaR ES、回测
 依赖:01_stats_basic, 02_ts_analysis, volatility.py, VaR_ES.py
 """
+import os
 import sys
 from pathlib import Path
 
@@ -50,6 +51,11 @@ if __name__ == "__main__":
         vol_roll = rolling_volatility(ret, window=ROLLING_WINDOW_VAR)
         vol_ewma = riskmetrics_ewma_vol(ret)
         vol_garch, garch_res = garch11_volatility(ret)
+        vol_plot_data = {
+        "滚动波动率": vol_roll,
+        "EWMA RiskMetrics": vol_ewma,
+        "GARCH(1,1)": vol_garch
+        }
 
         # 静态历史 VaR、ES
         var_h, es_h = var_es_historical(ret, conf_level=CONF_LEVEL_95)
@@ -63,19 +69,19 @@ if __name__ == "__main__":
         backtest_res = kupiec_test(loss, var_roll, p_tail=P_TAIL_95)
 
         # 绘图：文件名带上标的，防止覆盖
+
+
+        # 只在这里建目录，一次就够
+        os.makedirs(PATH_CHARTS, exist_ok=True)
+
         chart_names = {
             "ret": f"{ticker}_return.png",
             "vol": f"{ticker}_vol_compare.png",
             "var": f"{ticker}_var_backtest.png"
         }
-        plot_return_series(ret, save_path=f"{PATH_CHARTS}{chart_names['ret']}")
-        vol_plot_data = {
-            "滚动波动率": vol_roll,
-            "EWMA RiskMetrics": vol_ewma,
-            "GARCH(1,1)": vol_garch
-        }
-        plot_volatility_compare(vol_plot_data, save_path=f"{PATH_CHARTS}{chart_names['vol']}")
-        plot_var_backtest(loss=loss, var_roll=var_roll, save_path=f"{PATH_CHARTS}{chart_names['var']}")
+        plot_return_series(ret, save_name=chart_names["ret"])
+        plot_volatility_compare(vol_plot_data, save_name=chart_names["vol"])
+        plot_var_backtest(loss=loss, var_roll=var_roll, save_name=chart_names["var"])
 
         # 保存该标的汇总指标
         stat_sum = {
@@ -94,8 +100,14 @@ if __name__ == "__main__":
 
     logger.info("===== 全部标的计算完成，生成汇总报告 =====")
     # 汇总写入 markdown 报告
-    write_equity_risk_md(
-        all_results=all_results,
-        report_path=f"{PATH_REPORTS}equity_risk_summary.md"
-    )
+    for ticker, item in all_results.items():
+        stat = item["stat"]
+        kupiec_res = stat.pop("Kupiec结果")
+        write_equity_risk_md(
+            stat_summary=stat,
+            kupiec_result=kupiec_res,
+            chart_names=list(item["charts"].values()),
+            out_name=f"{ticker}_risk_report.md"
+        )
+
     logger.info("===== 权益风险指标计算结束 =====")

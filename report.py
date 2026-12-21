@@ -22,8 +22,10 @@ def write_equity_risk_md(
         "",
     ]
     for k, v in stat_summary.items():
-        md.append(f"- {k}: {v:.6f}")
-
+        if isinstance(v, (int, float)):
+            md.append(f"- {k}: {v:.6f}")
+        else:
+            md.append(f"- {k}: {v}")
     md.extend([
         "",
         "## Kupiec VaR 回测结果",
