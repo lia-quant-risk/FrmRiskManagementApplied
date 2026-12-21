@@ -28,8 +28,8 @@ __pycache__/
 
 # ---------- 运行产出（deliverables） ----------
 # 如果你希望图表、报告不提交，放开下面两行
-deliverables/*.png
-deliverables/*.md
+deliverables/**/*.png
+deliverables/**/*.md
 
 # ---------- IDE、系统垃圾 ----------
 .idea/
