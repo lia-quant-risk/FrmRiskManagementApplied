@@ -51,9 +51,9 @@ def rolling_hist_var_es(returns, window=252, conf_level=0.95):
     """
     p_tail = 1 - conf_level
 
-    def one_window_var_es(ser):
+    def one_window_var_es(arr):
+        loss = -arr
         # 窗口内计算单期历史模拟 VaR、ES
-        loss = -ser.values
         loss_sort = np.sort(loss)
         idx = int(len(loss_sort) * p_tail)
         var = loss_sort[idx]
@@ -61,10 +61,9 @@ def rolling_hist_var_es(returns, window=252, conf_level=0.95):
         es = np.mean(tail)
         return pd.Series([var, es])
 
-    res = returns.rolling(window=window).apply(one_window_var_es, raw=False)
-    var_roll = res.iloc[:, 0]
-    es_roll = res.iloc[:, 1]
-    return var_roll, es_roll
+    res = returns.rolling(window=window).apply(one_window_var_es, raw=True, result_type="expand")
+    res.columns = ["VaR", "ES"]
+    return res["VaR"], res["ES"]
 
 
 def mc_normal_var_es(mean_r, std_r, n_sim=100000, conf_level=0.95, seed=42):

@@ -3,7 +3,14 @@
 权益方向:收益率、波动率、VaR ES、回测
 依赖:01_stats_basic, 02_ts_analysis, volatility.py, VaR_ES.py
 """
-from data_loader import BaostockDailyPipeline
+import sys
+from pathlib import Path
+
+# 拿到 indicator_calc 文件夹路径
+PROJECT_ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from loader import BaostockDailyPipeline
 from config import (
     ROLLING_WINDOW_VAR,
     CONF_LEVEL_95,
